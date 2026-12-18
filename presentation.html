@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local Worker Finder — Academic Project Presentation</title>
+  <style>
+    :root {
+      --bg: #F8F9FA;
+      --card-bg: #FFFFFF;
+      --text-main: #111827;
+      --text-muted: #6B7280;
+      --border: #E5E7EB;
+      --accent: #2563EB;
+      --accent-light: #EFF6FF;
+      --accent-border: #BFDBFE;
+      --success: #16A34A;
+      --warning: #D97706;
+      --danger: #DC2626;
+      --purple: #7C3AED;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #0F172A;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Top progress bar */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      background: var(--accent);
+      transition: width 0.3s ease;
+      z-index: 100;
+    }
+
+    /* Presentation Slide Frame */
+    .slide-deck {
+      position: relative;
+      width: 1080px;
+      height: 640px;
+      background: var(--bg);
+      border-radius: 20px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 40px 48px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .slide.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Slide Header */
+    .slide-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .slide-category {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .slide-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.5px;
+    }
+
+    /* Slide Body */
+    .slide-body {
+      flex: 1;
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Slide Footer */
+    .slide-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Controls Bar outside slide */
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #94A3B8;
+      font-size: 13px;
+    }
+
+    .btn {
+      background: #334155;
+      color: #F8FAFC;
+      border: 1px solid #475569;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn:hover {
+      background: #475569;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .btn-primary:hover {
+      background: #1D4ED8;
+    }
+
+    /* Layout Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    ul.bullet-list {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    ul.bullet-list li {
+      font-size: 12px;
+      color: #374151;
+      margin-bottom: 8px;
+      position: relative;
+      padding-left: 18px;
+      line-height: 1.45;
+    }
+
+    ul.bullet-list li::before {
+      content: "•";
+      color: var(--accent);
+      font-weight: bold;
+      font-size: 16px;
+      position: absolute;
+      left: 0;
+      top: -2px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--accent-light);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    /* Print styles */
+    @media print {
+      body {
+        background: transparent;
+        overflow: visible;
+      }
+      .controls, .progress-bar {
+        display: none !important;
+      }
+      .slide-deck {
+        box-shadow: none;
+        width: 100%;
+        height: auto;
+      }
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        opacity: 1 !important;
+        transform: none !important;
+        page-break-after: always;
+        height: 600px;
+        margin-bottom: 40px;
+        border: 1px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- Main Slide Deck -->
+  <div class="slide-deck">
+
+    <!-- SLIDE 1: Project Title -->
+    <div class="slide active">
+      <div></div>
+      <div style="text-align: center; max-width: 820px; margin: 0 auto;">
+        <div style="display: inline-flex; align-items: center; gap: 8px; background: #DBEAFE; color: #1E40AF; padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 24px; border: 1px solid #93C5FD;">
+          <span>📍 Hyperlocal Service Discovery & Booking Platform</span>
+        </div>
+        <h1 style="font-size: 44px; font-weight: 900; letter-spacing: -1px; line-height: 1.15; color: #111827; margin-bottom: 16px;">
+          Local Worker Finder
+        </h1>
+        <p style="font-size: 16px; color: #4B5563; line-height: 1.6; margin-bottom: 30px;">
+          Connecting Urban Households with Trusted, Skilled Blue-Collar Professionals in Hubli
+        </p>
+        <div style="display: inline-flex; gap: 28px; font-size: 12px; color: #374151; background: #FFFFFF; padding: 14px 28px; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
+          <div><strong>Domain:</strong> Web Engineering Major Project</div>
+          <div><strong>Location:</strong> Hubli, Karnataka</div>
+          <div><strong>Default User:</strong> <span style="color: var(--accent); font-weight: bold;">Aditya K (Customer Lead)</span></div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Academic Major Project Review — Hubli</span>
+        <span>Slide 1 / 11</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: Problem Statement -->
+    <div class="slide">
+      <div class="slide-header">
+        <div>
+          <span class="slide-category">Problem Identification</span>
+          <h2 class="slide-title">Problem Statement</h2>
+        </div>
+        <span class="badge">Core Challenge</span>
+      </div>
+      <div class="slide-body">
+        <div style="background: var(--accent-light); border: 1px solid var(--accent-border); border-radius: 14px; padding: 20px; margin-bottom: 20px; text-align: center;">
+          <p style="font-size: 15px; color: #1E3A8A; line-height: 1.6; font-style: italic;">
+            "In rapidly expanding tier-2 urban centers like <strong>Hubli</strong>, households encounter severe friction in discovering, evaluating, and reliably booking verified skilled tradespeople (plumbers, electricians, appliance technicians), while local workers face unpredictable livelihood, zero digital visibility, and informal exploitation."
+          </p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title">🏠 Customer Dilemma</div>
+            <ul class="bullet-list">
+              <li>No centralized directory in Hubli</li>
+              <li>Reliance on random telephone pole ads</li>
+              <li>Fear of unverified strangers at home</li>
+              <li>Complete absence of quality benchmarks</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title" style="color: var(--accent);">🔧 Technician Dilemma</div>
+            <ul class="bullet-list">
+              <li>Zero digital portfolio or reach</li>
+              <li>Severe vulnerability to middlemen cuts</li>
+              <li>Unpredictable daily work pipeline</li>
+              <li>Lack of recorded professional reputation</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title" style="color: var(--warning);">🏙️ Market Dilemma</div>
+            <ul class="bullet-list">
+              <li>Metro aggregators ignore tier-2 cities</li>
+              <li>Volatile and disputed cash-only pricing</li>
+              <li>Zero dispute resolution mechanism</li>
+              <li>Fragmented informal neighborhood economy</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Local Worker Finder — Academic Project Presentation</span>
+        <span>Slide 2 / 11</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: Problem Description -->
+    <div class="slide">
+      <div class="slide-header">
+        <div>
+          <span class="slide-category">Context & Motivation</span>
+          <h2 class="slide-title">Problem Description & System Need</h2>
+        </div>
+        <span class="badge">The Need</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">⚠️ Critical Bottlenecks in Hubli Today</div>
+            <ul class="bullet-list" style="margin-top: 10px;">
+              <li><strong>Asymmetric Information:</strong> Customers have zero visibility into past craftsmanship, customer ratings, or legitimate trade experience before booking.</li>
+              <li><strong>Arbitrary Quotations:</strong> No standardized rate cards exist. Technicians quote arbitrary numbers on-site, producing post-repair billing disputes.</li>
+              <li><strong>Scheduling & Reliability Void:</strong> Uncoordinated verbal agreements lead to frequent technician no-shows and unnotified delays with no tracking.</li>
+              <li><strong>Zero Recourse / Safety Risks:</strong> If property damage occurs or work is substandard, customers have no formal channel for grievance or redressal.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="color: var(--accent);">💡 Why Local Worker Finder is Imperative</div>
+            <ul class="bullet-list" style="margin-top: 10px;">
+              <li><strong>Hyperlocal Radius Matching:</strong> Connects customers directly with technicians based in their specific Hubli locality (Vidyanagar, Gokul Road, Keshwapur).</li>
+              <li><strong>Standardized Upfront Pricing:</strong> Workers state transparent fixed or starting rates upfront, eliminating bargaining conflicts.</li>
+              <li><strong>Verified Closed-Loop Accountability:</strong> Reviews and ratings can only be posted after verified job completion, preventing fake feedback.</li>
+              <li><strong>Empowering Local Blue-Collar Economy:</strong> Equips independent tradespeople with professional digital presence and predictable appointment schedules.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Local Worker Finder — Academic Project Presentation</span>
+        <span>Slide 3 / 11</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: Objectives of the Project -->
+    <div class="slide">
+      <div class="slide-header">
+        <div>
+          <span class="slide-category">Project Scope</span>
+          <h2 class="slide-title">Objectives of the Project</h2>
+        </div>
+        <span class="badge">Goals & Deliverables</span>
+      </div>
+      <div class="slide-body">
+        <div style="background: var(--accent-light); border: 1px solid var(--accent-border); border-radius: 12px; padding: 12px 18px; margin-bottom: 16px;">
+          <strong style="color: var(--accent); font-size: 13px;">🎯 Primary Objective:</strong>
+          <p style="font-size: 12px; color: var(--text-dark); margin-top: 4px; line-height: 1.5;">
+            To design, architect, and deploy a responsive, location-bounded web application tailored for Hubli that seamlessly connects households with verified local technicians through transparent discovery, two-sided scheduling, and verifiable reviews.
+          </p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">1. Hyperlocal Discovery & Direct Contact</div>
+            <p class="card-desc">Implement multi-criteria search allowing residents to filter tradespeople by Hubli locality (Vidyanagar, Gokul Road, Keshwapur) and category with 1-click direct phone dialer.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">2. Structured Two-Sided Booking Engine</div>
+            <p class="card-desc">Develop an appointment state machine allowing customers to request time slots and workers to independently inspect, accept, decline, and complete service requests.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">3. Upfront Pricing & Settlement Ledger</div>
+            <p class="card-desc">Enforce upfront price transparency (fixed vs starting rate) and provide simulated digital & cash payment accounting with distinct transaction IDs.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">4. Platform Trust, Reviews & Moderation</div>
+            <p class="card-desc">Build a closed-loop review system restricted to completed bookings, accompanied by an administrator dashboard for category governance and customer complaint resolution.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Local Worker Finder — Academic Project Presentation</span>
+        <span>Slide 4 / 11</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: SDGs and Target Addressed -->
+    <div class="slide">
+      <div class="slide-header">
+        <div>
+          <span class="slide-category">Sustainable Development</span>
+          <h2 class="slide-title">SDGs and Targets Addressed</h2>
+        </div>
+        <span class="badge">UN Agenda 2030</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card" style="border-top: 4px solid #DC2626;">
+            <div style="font-size: 13px; font-weight: 800; color: #DC2626;">SDG 8</div>
+            <div class="card-title" style="font-size: 13px;">Decent Work & Economic Growth</div>
+            <div style="background: var(--bg); border: 1px solid var(--border); padding: 8px; border-radius: 6px; font-size: 10px; color: var(--text-muted); margin: 6px 0;">
+              <strong>Target 8.5:</strong> Full & productive employment and decent work for all.
+            </div>
+            <ul class="bullet-list">
+              <li>Provides informal workers with professional digital identities</li>
+              <li>Eliminates middleman fees (100% earnings to workers)</li>
+              <li>Expands reach beyond physical neighborhood</li>
+              <li>Encourages formalization of blue-collar trades</li>
+            </ul>
+          </div>
+
+          <div class="card" style="border-top: 4px solid var(--accent);">
+            <div style="font-size: 13px; font-weight: 800; color: var(--accent);">SDG 9</div>
+            <div class="card-title" style="font-size: 13px;">Industry, Innovation & Infrastructure</div>
+            <div style="background: var(--bg); border: 1px solid var(--border); padding: 8px; border-radius: 6px; font-size: 10px; color: var(--text-muted); margin: 6px 0;">
+              <strong>Target 9.c:</strong> Universal digital access & ICT adoption.
+            </div>
+            <ul class="bullet-list">
+              <li>Brings modern web tooling to traditional tradespeople</li>
+              <li>Clutter-free UI eliminates digital barriers</li>
+              <li>Enables self-service availability & booking tracking</li>
+              <li>Fosters technological innovation in tier-2 cities</li>
+            </ul>
+          </div>
+
+          <div class="card" style="border-top: 4px solid var(--success);">
+            <div style="font-size: 13px; font-weight: 800; color: var(--success);">SDG 11</div>
+            <div class="card-title" style="font-size: 13px;">Sustainable Cities & Communities</div>
+            <div style="background: var(--bg); border: 1px solid var(--border); padding: 8px; border-radius: 6px; font-size: 10px; color: var(--text-muted); margin: 6px 0;">
+              <strong>Target 11.a:</strong> Support positive economic & social links.
+            </div>
+            <ul class="bullet-list">
+              <li>Organizes decentralized neighborhood trade clusters</li>
+              <li>Reduces transit time & carbon footprint via locality filters</li>
+              <li>Boosts community economic resilience</li>
+              <li>Safe, vetted, and accountable home services</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Local Worker Finder — Academic Project Presentation</span>
+        <span>Slide 5 / 11</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: Target Users / Stakeholders -->
+    <div class="slide">
+      <div class="slide-header">
+        <div>
+          <span class="slide-category">Stakeholder Analysis</span>
+          <h2 class="slide-title">Target Users & Stakeholders</h2>
+        </div>
+        <span class="badge">3 Core Roles</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card" style="border-top: 4px solid var(--accent);">
+            <div class="card-title">1. Customers (Households)</div>
+            <div class="card-desc" style="color: var(--accent); font-weight: 600; margin-bottom: 6px;">Default Persona: Aditya K</div>
+            <p class="card-desc">Urban residents & homeowners in Hubli requiring urgent or scheduled home repairs.</p>
+            <ul class="bullet-list" style="margin-top: 10px;">
+              <li>Filter pros by Hubli locality (Vidyanagar, etc.)</li>
+              <li>Inspect experience, pricing & verified reviews</li>
+              <li>Call directly (tel:) or book appointment slots</li>
+              <li>Simulate payment & get digital receipts</li>
+              <li>Submit post-service ratings & lodge complaints</li>
+            </ul>
+          </div>
+
+          <div class="card" style="border-top: 4px solid var(--success);">
+            <div class="card-title">2. Workers (Tradespeople)</div>
+            <div class="card-desc" style="color: var(--success); font-weight: 600; margin-bottom: 6px;">Personas: Rajesh Plumber, Suresh Electric</div>
+            <p class="card-desc">Skilled blue-collar professionals seeking consistent jobs and digital reputation.</p>
+            <ul class="bullet-list" style="margin-top: 10px;">
+              <li>Dedicated mobile-optimized service dashboard</li>
+              <li>Inspect requests with address & issue notes</li>
+              <li>Manually Accept or Decline booking inquiries</li>
+              <li>Update job progression (In Progress → Completed)</li>
+              <li>Track cumulative cash vs digital earnings ledger</li>
+            </ul>
+          </div>
+
+          <div class="card" style="border-top: 4px solid #111827;">
+            <div class="card-title">3. Platform Administrators</div>
+            <div class="card-desc" style="color: #111827; font-weight: 600; margin-bottom: 6px;">Master Role: System Admin (admin)</div>
+            <p class="card-desc">Platform managers ensuring operational compliance, service safety, and system health.</p>
+            <ul class="bullet-list" style="margin-top: 10px;">
+              <li>Real-time overview of users, bookings & revenue KPIs</li>
+              <li>Manage and expand service trade categories</li>
+              <li>Moderate user accounts (ban/reinstate access)</li>
+              <li>Investigate customer complaints & issue resolutions</li>
+              <li>Audit complete transaction logs across Hubli</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Local Worker Finder — Academic Project Presentation</span>
+        <span>Slide 6 / 11</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: Existing System and Its Limitations -->
+    <div class="slide">
+      <div class="slide-header">
+        <div>
+          <span class="slide-category">Comparative Analysis</span>
+          <h2 class="slide-title">Existing System and Its Limitations</h2>
+        </div>
+        <span class="badge">Market Gap</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">📋 Current Approaches in Tier-2 Cities</div>
+            <ul class="bullet-list" style="margin-top: 10px;">
+              <li><strong>Informal Word-of-Mouth:</strong> Relying on friends or apartment security guards who have only 1-2 unreliable phone contacts.</li>
+              <li><strong>Physical Yellow Pages / Billboards:</strong> Outdated static telephone directories with no operational status, ratings, or pricing visibility.</li>
+              <li><strong>Pole Advertisements & Pamphlets:</strong> Random telephone stickers pasted on street lamps with zero identity verification or security vetting.</li>
+              <li><strong>Metropolitan Aggregators (Urban Company):</strong> Restricted strictly to tier-1 cities (Bengaluru/Mumbai); exorbitant commission cuts that exploit independent tradespeople.</li>
+            </ul>
+          </div>
+
+          <div class="card" style="border-color: #FCA5A5;">
+            <div class="card-title" style="color: var(--danger);">❌ Critical Limitations & Drawbacks</div>
+            <ul class="bullet-list" style="margin-top: 10px;">
+              <li><strong>Zero Locality Indexing:</strong> Cannot determine if an electrician is in Vidyanagar or 15 km away, leading to excessive delays.</li>
+              <li><strong>Unregulated & Disputed Pricing:</strong> No baseline price quotes. Customers are held captive to unpredictable on-site labor demands.</li>
+              <li><strong>No Verifiable Trust Score:</strong> Zero record of past work quality, punctuality, or customer satisfaction history.</li>
+              <li><strong>Complete Lack of Accountability:</strong> No central ledger of service transactions, no customer receipt, and zero redressal for incomplete work.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Local Worker Finder — Academic Project Presentation</span>
+        <span>Slide 7 / 11</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: Proposed System -->
+    <div class="slide">
+      <div class="slide-header">
+        <div>
+          <span class="slide-category">Solution Architecture</span>
+          <h2 class="slide-title">Proposed System — Local Worker Finder</h2>
+        </div>
+        <span class="badge">The Solution</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card" style="border-top: 4px solid var(--accent);">
+            <div class="card-title">1. Hyperlocal Discovery Engine</div>
+            <div class="card-desc" style="color: var(--accent); font-weight: 600; margin-bottom: 6px;">Precision Hubli Filtering</div>
+            <ul class="bullet-list">
+              <li>Structured catalog across 7 essential trades (Plumbing, Electrical, Carpentry, etc.)</li>
+              <li>Locality matching across Hubli clusters (Vidyanagar, Gokul Road, Keshwapur)</li>
+              <li>Sort by Rating, Starting Price, and Experience</li>
+              <li>Direct 1-click tel: calling link</li>
+            </ul>
+          </div>
+
+          <div class="card" style="border-top: 4px solid var(--success);">
+            <div class="card-title">2. Closed-Loop Booking Engine</div>
+            <div class="card-desc" style="color: var(--success); font-weight: 600; margin-bottom: 6px;">Two-Sided State Machine</div>
+            <ul class="bullet-list">
+              <li>Customer submits desired slot & work notes</li>
+              <li>Technician receives notification & accepts/declines</li>
+              <li>Live lifecycle: Pending → Accepted → In Progress → Completed</li>
+              <li>Strict role isolation preventing state tampering</li>
+            </ul>
+          </div>
+
+          <div class="card" style="border-top: 4px solid var(--purple);">
+            <div class="card-title">3. Transparent Settlement & Trust</div>
+            <div class="card-desc" style="color: var(--purple); font-weight: 600; margin-bottom: 6px;">Governance & Verified Reviews</div>
+            <ul class="bullet-list">
+              <li>Simulated Digital (TXN-HUBLI-...) vs Cash accounting</li>
+              <li>Reviews strictly gated: only unlocked post completion</li>
+              <li>Automated live aggregate rating recalculation</li>
+              <li>Admin oversight with complaint ticket resolution</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Local Worker Finder — Academic Project Presentation</span>
+        <span>Slide 8 / 11</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: Functional and Non-Functional Requirements -->
+    <div class="slide">
+      <div class="slide-header">
+        <div>
+          <span class="slide-category">Technical Specifications</span>
+          <h2 class="slide-title">Functional & Non-Functional Requirements</h2>
+        </div>
+        <span class="badge">System Specs</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title" style="color: var(--accent);">⚙️ Functional Requirements (FR)</div>
+            <ul class="bullet-list" style="margin-top: 8px;">
+              <li><strong>FR-1 (Profile Management):</strong> Support distinct role-based registration, locality assignment, trade category tagging, and prefilled demo login.</li>
+              <li><strong>FR-2 (Service Catalog Discovery):</strong> Dynamic search by trade category, Hubli locality, starting pricing, and rating filters with responsive profile cards.</li>
+              <li><strong>FR-3 (Two-Sided Booking Workflow):</strong> Booking request creation, status lifecycle transitions (pending, confirmed, completed, cancelled), and schedule validation.</li>
+              <li><strong>FR-4 (Simulated Payment & Receipts):</strong> Simulated online payment & cash-on-service tracking generating unique transaction identifiers.</li>
+              <li><strong>FR-5 (Review & Grievance Tickets):</strong> 1-to-5 star feedback gated strictly to completed bookings; customer complaint ticketing with admin resolution notes.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="color: var(--success);">🛡️ Non-Functional Requirements (NFR)</div>
+            <ul class="bullet-list" style="margin-top: 8px;">
+              <li><strong>NFR-1 (Performance & Latency):</strong> Page loads under 1.5 seconds; API endpoints respond in &lt;150ms through parameterized multi-table SQL queries.</li>
+              <li><strong>NFR-2 (Usability & Accessibility):</strong> Clean Apple-inspired design system with generous whitespace, high visual hierarchy, and mobile responsive layout.</li>
+              <li><strong>NFR-3 (Reliability & Consistency):</strong> Relational ACID transactions for booking states and ledger payments, eliminating double booking conflicts.</li>
+              <li><strong>NFR-4 (Scalability & Maintainability):</strong> Modular 9-table normalized schema easily expandable to support additional tier-2 cities across Karnataka.</li>
+              <li><strong>NFR-5 (Data Integrity):</strong> Strict foreign-key constraints, cascade protections, and unique constraints ensuring exactly one review per booking.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Local Worker Finder — Academic Project Presentation</span>
+        <span>Slide 9 / 11</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 10: Sprint Planning -->
+    <div class="slide">
+      <div class="slide-header">
+        <div>
+          <span class="slide-category">Project Methodology</span>
+          <h2 class="slide-title">Sprint Planning & Agile Execution</h2>
+        </div>
+        <span class="badge">4 Sprints</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-4">
+          <div class="card" style="border-top: 4px solid var(--accent);">
+            <div style="font-size: 13px; font-weight: 800; color: var(--accent);">Sprint 1</div>
+            <div class="card-title" style="font-size: 12px;">Foundation & Relational Schema</div>
+            <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 6px;">Week 1-2</div>
+            <strong style="font-size: 10px; color: var(--accent);">Activities:</strong>
+            <p class="card-desc" style="font-size: 10px; margin-bottom: 6px;">Design 9-table MySQL schema; entity relationships; scaffold Express backend & Next.js frontend; seed Hubli categories & users.</p>
+            <strong style="font-size: 10px; color: var(--success);">Deliverable:</strong>
+            <p class="card-desc" style="font-size: 10px;">Working database, health probe, and seeded Hubli accounts.</p>
+          </div>
+
+          <div class="card" style="border-top: 4px solid var(--success);">
+            <div style="font-size: 13px; font-weight: 800; color: var(--success);">Sprint 2</div>
+            <div class="card-title" style="font-size: 12px;">Hyperlocal Discovery & Portals</div>
+            <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 6px;">Week 3</div>
+            <strong style="font-size: 10px; color: var(--accent);">Activities:</strong>
+            <p class="card-desc" style="font-size: 10px; margin-bottom: 6px;">Develop category catalog, worker detail cards, and dynamic filter by Hubli localities (Vidyanagar, Gokul Road, Keshwapur); direct tel: calling link.</p>
+            <strong style="font-size: 10px; color: var(--success);">Deliverable:</strong>
+            <p class="card-desc" style="font-size: 10px;">Interactive discovery engine and worker profile pages.</p>
+          </div>
+
+          <div class="card" style="border-top: 4px solid var(--warning);">
+            <div style="font-size: 13px; font-weight: 800; color: var(--warning);">Sprint 3</div>
+            <div class="card-title" style="font-size: 12px;">Booking Lifecycle & Settlements</div>
+            <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 6px;">Week 4</div>
+            <strong style="font-size: 10px; color: var(--accent);">Activities:</strong>
+            <p class="card-desc" style="font-size: 10px; margin-bottom: 6px;">Two-sided appointment state machine; worker Accept/Decline action panel; simulated checkout with cash/digital ledger.</p>
+            <strong style="font-size: 10px; color: var(--success);">Deliverable:</strong>
+            <p class="card-desc" style="font-size: 10px;">End-to-end appointment lifecycle from booking to settlement.</p>
+          </div>
+
+          <div class="card" style="border-top: 4px solid var(--purple);">
+            <div style="font-size: 13px; font-weight: 800; color: var(--purple);">Sprint 4</div>
+            <div class="card-title" style="font-size: 12px;">Trust, Moderation & Final Polish</div>
+            <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 6px;">Week 5</div>
+            <strong style="font-size: 10px; color: var(--accent);">Activities:</strong>
+            <p class="card-desc" style="font-size: 10px; margin-bottom: 6px;">Closed-loop review submission; admin moderation console for category & complaint resolution; refine Apple UI and responsive layout.</p>
+            <strong style="font-size: 10px; color: var(--success);">Deliverable:</strong>
+            <p class="card-desc" style="font-size: 10px;">Complete, production-ready web app, ER diagram & docs.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Local Worker Finder — Academic Project Presentation</span>
+        <span>Slide 10 / 11</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 11: User Stories -->
+    <div class="slide">
+      <div class="slide-header">
+        <div>
+          <span class="slide-category">Agile Requirements</span>
+          <h2 class="slide-title">User Stories & Acceptance Criteria</h2>
+        </div>
+        <span class="badge">Agile Backlog</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <div class="card-title" style="font-size: 12px; margin-bottom: 0;">US-01: Customer Discovery (Aditya K)</div>
+              <span class="badge" style="padding: 2px 8px; font-size: 10px;">5 Pts</span>
+            </div>
+            <p class="card-desc" style="font-style: italic; color: #1E3A8A; background: #EFF6FF; padding: 6px; border-radius: 6px; margin: 4px 0;">
+              "As a customer in Hubli (Aditya K), I want to filter skilled workers by trade and locality (e.g. Vidyanagar), so that I can quickly find an experienced technician with upfront pricing."
+            </p>
+            <strong style="font-size: 10px; color: var(--success);">Acceptance Criteria:</strong>
+            <ul class="bullet-list" style="margin-top: 4px; font-size: 10.5px;">
+              <li>Dynamic locality & category filter without page reload</li>
+              <li>Displays starting rate, star rating & experience years</li>
+              <li>Provides direct 1-click calling link (tel:)</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <div class="card-title" style="font-size: 12px; margin-bottom: 0;">US-02: Technician Booking Scheduling</div>
+              <span class="badge" style="padding: 2px 8px; font-size: 10px;">5 Pts</span>
+            </div>
+            <p class="card-desc" style="font-style: italic; color: #1E3A8A; background: #EFF6FF; padding: 6px; border-radius: 6px; margin: 4px 0;">
+              "As a tradesperson (Rajesh Plumber), I want to review incoming service requests and manually accept or decline them, so that I can organize my daily schedule without job overlap."
+            </p>
+            <strong style="font-size: 10px; color: var(--success);">Acceptance Criteria:</strong>
+            <ul class="bullet-list" style="margin-top: 4px; font-size: 10.5px;">
+              <li>Real-time notification badge on worker dashboard</li>
+              <li>Displays appointment date, slot, address & repair note</li>
+              <li>1-click Accept / Decline immediately updates booking state</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <div class="card-title" style="font-size: 12px; margin-bottom: 0;">US-03: Closed-Loop Verified Review</div>
+              <span class="badge" style="padding: 2px 8px; font-size: 10px;">3 Pts</span>
+            </div>
+            <p class="card-desc" style="font-style: italic; color: #1E3A8A; background: #EFF6FF; padding: 6px; border-radius: 6px; margin: 4px 0;">
+              "As a customer, I want to submit a 1-to-5 star review only after my booking is marked completed, so that future users can rely on honest, authentic feedback."
+            </p>
+            <strong style="font-size: 10px; color: var(--success);">Acceptance Criteria:</strong>
+            <ul class="bullet-list" style="margin-top: 4px; font-size: 10.5px;">
+              <li>Review form remains locked until status is "completed"</li>
+              <li>Database enforces maximum of 1 review per booking (Unique Key)</li>
+              <li>Live average rating re-calculated automatically in MySQL</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <div class="card-title" style="font-size: 12px; margin-bottom: 0;">US-04: Admin Grievance Resolution</div>
+              <span class="badge" style="padding: 2px 8px; font-size: 10px;">3 Pts</span>
+            </div>
+            <p class="card-desc" style="font-style: italic; color: #1E3A8A; background: #EFF6FF; padding: 6px; border-radius: 6px; margin: 4px 0;">
+              "As a platform administrator, I want to review customer complaints and document formal resolution notes, so that platform integrity and dispute neutrality are upheld."
+            </p>
+            <strong style="font-size: 10px; color: var(--success);">Acceptance Criteria:</strong>
+            <ul class="bullet-list" style="margin-top: 4px; font-size: 10.5px;">
+              <li>Admin complaint portal displays customer, worker & booking info</li>
+              <li>Ability to inspect issue details and post official resolution text</li>
+              <li>Marks status from "open" to "resolved" in real time</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Local Worker Finder — Academic Project Presentation</span>
+        <span>Slide 11 / 11</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Slide Navigation Controls -->
+  <div class="controls">
+    <button class="btn" id="prevBtn" onclick="prevSlide()">← Previous</button>
+    <span id="slideIndicator" style="font-weight: 600; color: #F8FAFC;">Slide 1 of 11</span>
+    <button class="btn btn-primary" id="nextBtn" onclick="nextSlide()">Next →</button>
+    <button class="btn" onclick="window.print()">Print / PDF</button>
+    <button class="btn" onclick="toggleFullScreen()">Fullscreen</button>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    const progressBar = document.getElementById('progressBar');
+    const slideIndicator = document.getElementById('slideIndicator');
+
+    function updateSlide(index) {
+      if (index < 0) index = 0;
+      if (index >= totalSlides) index = totalSlides - 1;
+      currentSlide = index;
+
+      slides.forEach((s, i) => {
+        if (i === currentSlide) {
+          s.classList.add('active');
+        } else {
+          s.classList.remove('active');
+        }
+      });
+
+      progressBar.style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+      slideIndicator.textContent = `Slide ${currentSlide + 1} of ${totalSlides}`;
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) {
+        updateSlide(currentSlide + 1);
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        updateSlide(currentSlide - 1);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        prevSlide();
+      }
+    });
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    updateSlide(0);
+  </script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+# Node modules
+node_modules/
+*/node_modules/
+
+# Builds & TypeScript caches
+.next/
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# Environment files & secrets
+.env
+**/.env
+*.env.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Uploads
+uploads/*
+backend/uploads/*
+!uploads/.gitkeep
+
+# OS & Office temp lock files
+.DS_Store
+Thumbs.db
+~$*
+
+# Temporary / duplicate scratch files
+test.html
+build_presentation.js
+build_presentation_v2.js
+presentation.pptx
+presentation_v2.pptx
+/package-lock.json

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local Worker Finder — ER Diagram Viewer</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      background-color: #F3F4F6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #111827;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .header {
+      width: 100%;
+      max-width: 1440px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .btn {
+      background: #171717;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+    }
+    .container {
+      width: 100%;
+      max-width: 1440px;
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      overflow: hidden;
+      padding: 12px;
+    }
+    img, svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1 style="font-size: 20px; margin: 0; font-weight: 700;">Entity Relationship Diagram (ERD) — Local Worker Finder</h1>
+      <p style="font-size: 13px; margin: 4px 0 0; color: #6B7280;">MySQL 8.0 Relational Database Schema Architecture</p>
+    </div>
+    <div>
+      <button class="btn" onclick="window.print()">Print / Export as PDF</button>
+      <a class="btn" style="background:#2563EB; margin-left:8px;" href="er_diagram.svg" download="er_diagram.svg">Download SVG</a>
+      <a class="btn" style="background:#059669; margin-left:8px;" href="er_diagram.jpg" download="er_diagram.jpg">Download JPG</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <img src="er_diagram.svg" alt="Local Worker Finder ER Diagram">
+  </div>
+</body>
+</html>

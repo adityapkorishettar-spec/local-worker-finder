@@ -1,0 +1,14 @@
+{
+  "name": "local-worker-finder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Location-based service discovery platform connecting customers with skilled professionals in Hubli",
+  "scripts": {
+    "backend:dev": "cd backend && npm run dev",
+    "backend:build": "cd backend && npm run build",
+    "backend:seed": "cd backend && npm run seed",
+    "frontend:dev": "cd frontend && npm run dev",
+    "frontend:build": "cd frontend && npm run build",
+    "start": "cd backend && node dist/server.js"
+  }
+}
