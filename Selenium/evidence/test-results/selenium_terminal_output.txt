@@ -1,0 +1,21 @@
+test_01_home_page_loads_with_hubli_services (test_local_worker_finder.LocalWorkerFinderTests.test_01_home_page_loads_with_hubli_services)
+TC01: Verify landing page loads cleanly with Hubli hero heading and service sections. ... ok
+test_02_login_page_no_quick_login_buttons (test_local_worker_finder.LocalWorkerFinderTests.test_02_login_page_no_quick_login_buttons)
+TC02: Verify /login displays manual form inputs and no direct 1-click role login buttons. ... ok
+test_03_empty_login_rejected (test_local_worker_finder.LocalWorkerFinderTests.test_03_empty_login_rejected)
+TC03: Verify submitting blank username/password triggers client-side validation. ... ok
+test_04_invalid_credentials_rejected (test_local_worker_finder.LocalWorkerFinderTests.test_04_invalid_credentials_rejected)
+TC04: Verify invalid password displays authentication error and keeps user on /login. ... ok
+test_05_valid_customer_login_and_dashboard (test_local_worker_finder.LocalWorkerFinderTests.test_05_valid_customer_login_and_dashboard)
+TC05: Verify customer login redirects to /customer/dashboard with workspace content. ... ok
+test_06_worker_discovery_search_and_filter (test_local_worker_finder.LocalWorkerFinderTests.test_06_worker_discovery_search_and_filter)
+TC06: Verify searching workers in Hubli (Plumbing + Vidyanagar) renders real MySQL worker cards. ... ok
+test_07_valid_worker_login_and_dashboard (test_local_worker_finder.LocalWorkerFinderTests.test_07_valid_worker_login_and_dashboard)
+TC07: Verify worker login redirects to /worker/dashboard with booking portal. ... ok
+test_08_valid_admin_login_and_dashboard (test_local_worker_finder.LocalWorkerFinderTests.test_08_valid_admin_login_and_dashboard)
+TC08: Verify admin login redirects to /admin/dashboard with live MySQL metrics. ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 38.426s
+
+OK

@@ -2,6 +2,13 @@
 node_modules/
 */node_modules/
 
+# Python virtual environment & cache (Selenium)
+.venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+
 # Builds & TypeScript caches
 .next/
 dist/
@@ -9,10 +16,11 @@ build/
 out/
 *.tsbuildinfo
 
-# Environment files & secrets
+# Environment files & local credentials
 .env
 **/.env
 *.env.local
+login_credentials.txt
 
 # Logs
 *.log
@@ -28,10 +36,16 @@ backend/uploads/*
 Thumbs.db
 ~$*
 
-# Temporary / duplicate scratch files
+# Temporary / generated bundles & local archives
 test.html
 build_presentation.js
 build_presentation_v2.js
 presentation.pptx
 presentation_v2.pptx
+Local_Worker_Finder_Presentation.pptx
+presentation.html
+Local_Worker_Finder_Database_Report.html
+Local_Worker_Finder_Database_Report.pdf
+Local_Worker_Finder_Complete_Source_Code.zip
+Local_Worker_Finder_Complete_Source_Code/
 /package-lock.json

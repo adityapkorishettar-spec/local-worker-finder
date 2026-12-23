@@ -1,0 +1,51 @@
+{
+  "executed_at": "2026-12-23 11:07:27",
+  "framework": "Python unittest + Selenium WebDriver 4",
+  "total_tests": 8,
+  "passed": 8,
+  "failed": 0,
+  "duration_seconds": 38.427,
+  "overall_status": "PASS",
+  "tests": [
+    {
+      "test_id": "test_01_home_page_loads_with_hubli_services",
+      "description": "TC01: Verify landing page loads cleanly with Hubli hero heading and service sections.",
+      "status": "PASS"
+    },
+    {
+      "test_id": "test_02_login_page_no_quick_login_buttons",
+      "description": "TC02: Verify /login displays manual form inputs and no direct 1-click role login buttons.",
+      "status": "PASS"
+    },
+    {
+      "test_id": "test_03_empty_login_rejected",
+      "description": "TC03: Verify submitting blank username/password triggers client-side validation.",
+      "status": "PASS"
+    },
+    {
+      "test_id": "test_04_invalid_credentials_rejected",
+      "description": "TC04: Verify invalid password displays authentication error and keeps user on /login.",
+      "status": "PASS"
+    },
+    {
+      "test_id": "test_05_valid_customer_login_and_dashboard",
+      "description": "TC05: Verify customer login redirects to /customer/dashboard with workspace content.",
+      "status": "PASS"
+    },
+    {
+      "test_id": "test_06_worker_discovery_search_and_filter",
+      "description": "TC06: Verify searching workers in Hubli (Plumbing + Vidyanagar) renders real MySQL worker cards.",
+      "status": "PASS"
+    },
+    {
+      "test_id": "test_07_valid_worker_login_and_dashboard",
+      "description": "TC07: Verify worker login redirects to /worker/dashboard with booking portal.",
+      "status": "PASS"
+    },
+    {
+      "test_id": "test_08_valid_admin_login_and_dashboard",
+      "description": "TC08: Verify admin login redirects to /admin/dashboard with live MySQL metrics.",
+      "status": "PASS"
+    }
+  ]
+}
